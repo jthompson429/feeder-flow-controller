@@ -1,1 +1,103 @@
-# feeder-flow-controller
+# Feeder Flow Controller
+
+The Feeder Flow Controller (FFC) is a small embedded appliance that periodically
+tilts an outdoor gravity feeder so kibble does not bridge above the outlet. It is
+intended to run unattended on a Raspberry Pi Zero 2 W and to be understandable
+over SSH without special tooling.
+
+FFC has one job. It is deliberately independent of the TPB9000 vision system and
+has no web service, cloud dependency, database, MQTT connection, camera, or
+position tracking.
+
+## Hardware
+
+- Raspberry Pi Zero 2 W running 64-bit Raspberry Pi OS (Debian Trixie)
+- WEASCH 12 VDC 10 A forward/reverse relay module
+- 12 VDC, 6-inch linear actuator with built-in limit switches
+- Green healthy LED, red fault LED, and amber/orange cycle warning LED
+
+GPIO assignments are intentionally left open until wiring is finalized. Version
+1 provides a safe mock implementation and a clearly isolated boundary for later
+real GPIO work.
+
+## Runtime behavior
+
+At boot, the service loads configuration, initializes its components, starts
+cycle and heartbeat timing, and enters `IDLE`. It does not move the actuator just
+because the Pi restarted. The first automatic cycle is scheduled after the
+startup quiet period plus one complete configured interval.
+
+A cycle raises the actuator, de-energizes the relay, holds, lowers the actuator,
+de-energizes the relay again, and returns to idle. The warning LED pulses for the
+whole cycle. Relay outputs are also forced off during errors and shutdown.
+
+## Development and mock mode
+
+Python 3.11 or newer is recommended:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m feeder_flow_controller --version
+pytest
+```
+
+The repository configuration uses `hardware.mode: mock`, so it is safe to run on
+macOS or another non-Pi computer. Intended relay and LED changes are logged.
+The default movement timings are real-world values; shorten them in a separate
+development config before exercising a full cycle:
+
+```sh
+python -m feeder_flow_controller --config /path/to/dev-config.yaml --cycle-now
+```
+
+`--once` waits for the configured startup delay, performs one cycle, and exits.
+With no command option, FFC runs continuously.
+
+## Configuration
+
+Configuration lookup order is:
+
+1. `--config PATH`
+2. `FFC_CONFIG_PATH`
+3. `/opt/feeder-flow-controller/config.yaml`
+4. `config/config.yaml`
+
+See [config/config.yaml](config/config.yaml) for every version 1 setting. Real
+mode rejects missing GPIO assignments and currently stops with a clear message
+because Pi GPIO driving has not yet been implemented.
+
+Console logs always go to stderr for journald. File logging is optional. If the
+configured file cannot be opened due to permissions, FFC warns and retains
+console logging so mock development remains usable.
+
+## Raspberry Pi service
+
+The supplied systemd unit runs as `pi`, starts at boot, restarts after failures
+with a five-second delay, sends output to journald, and requests graceful
+shutdown with `SIGTERM`. The intended application directory is
+`/opt/feeder-flow-controller`.
+
+Deployment details are in [docs/Deployment.md](docs/Deployment.md). The install
+script provides a simple starting point:
+
+```sh
+sudo ./scripts/install.sh
+```
+
+Review and copy the production configuration before starting the service.
+
+## Troubleshooting
+
+Start with:
+
+```sh
+systemctl status feeder-flow-controller
+journalctl -u feeder-flow-controller -f
+```
+
+Heartbeat messages confirm that an idle controller remains alive. Startup and
+cycle events are intentionally plain text. See
+[docs/Troubleshooting.md](docs/Troubleshooting.md) for network, permission,
+configuration, and service checks.

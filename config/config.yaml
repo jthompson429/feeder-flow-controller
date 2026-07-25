@@ -1,0 +1,31 @@
+app:
+  name: "Feeder Flow Controller"
+  version: "1.0.0"
+
+cycle:
+  interval_minutes: 30
+  lift_seconds: 35
+  hold_seconds: 35
+  lower_seconds: 35
+  startup_delay_seconds: 10
+
+heartbeat:
+  interval_seconds: 60
+
+leds:
+  warning_pulse_seconds: 0.5
+
+gpio:
+  relay_forward_pin: null
+  relay_reverse_pin: null
+  led_green_pin: null
+  led_red_pin: null
+  led_warning_pin: null
+
+logging:
+  level: "INFO"
+  log_to_file: true
+  log_file: "/var/log/feeder-flow-controller/controller.log"
+
+hardware:
+  mode: "mock"
