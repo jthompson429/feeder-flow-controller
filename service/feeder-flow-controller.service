@@ -1,0 +1,19 @@
+[Unit]
+Description=Feeder Flow Controller
+After=local-fs.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/feeder-flow-controller
+Environment=FFC_CONFIG_PATH=/opt/feeder-flow-controller/config.yaml
+ExecStart=/opt/feeder-flow-controller/.venv/bin/python -m feeder_flow_controller
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
