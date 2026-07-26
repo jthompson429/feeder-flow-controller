@@ -12,7 +12,10 @@ fi
 mkdir -p "$INSTALL_DIR" /var/log/feeder-flow-controller
 cp -R README.md pyproject.toml requirements.txt config docs service scripts src "$INSTALL_DIR/"
 python3 -m venv "$INSTALL_DIR/.venv"
-"$INSTALL_DIR/.venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
+(
+    cd "$INSTALL_DIR"
+    .venv/bin/pip install -r requirements.txt
+)
 cp "$INSTALL_DIR/service/feeder-flow-controller.service" "$SERVICE_FILE"
 chown -R pi:pi "$INSTALL_DIR" /var/log/feeder-flow-controller
 systemctl daemon-reload

@@ -5,6 +5,10 @@ class ControllerFault(Exception):
     """Base exception for controller failures."""
 
 
+class ShutdownRequested(Exception):
+    """A normal shutdown interrupted the active controller cycle."""
+
+
 class ConfigurationError(ControllerFault):
     """Configuration is missing or invalid."""
 
