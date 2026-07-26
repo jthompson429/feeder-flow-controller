@@ -9,7 +9,9 @@ from .app import run_controller
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Feeder Flow Controller")
+    parser = argparse.ArgumentParser(
+        prog="feeder-flow-controller", description="Feeder Flow Controller"
+    )
     parser.add_argument("--cycle-now", action="store_true", help="run one actuator cycle now")
     parser.add_argument(
         "--once", action="store_true", help="wait for startup delay, run one cycle, then exit"
