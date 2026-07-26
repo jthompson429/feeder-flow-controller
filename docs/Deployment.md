@@ -46,6 +46,13 @@ enabling real mode:
 dpkg-query -W python3-gpiozero python3-lgpio
 ```
 
+Run `sudo ./scripts/install.sh` from a separate Git checkout. During an upgrade,
+the installer stops an active FFC service, replaces the repository-managed
+`config/`, `docs/`, `service/`, `scripts/`, and `src/` directories, and restarts
+the service if it was previously running. It preserves the application venv,
+root-level production `config.yaml`, and configuration backups. If installation
+fails after the service is stopped, it remains stopped for safe diagnosis.
+
 ## systemd
 
 ```sh
