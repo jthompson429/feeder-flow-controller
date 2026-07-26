@@ -7,6 +7,7 @@ Type=simple
 User=pi
 WorkingDirectory=/opt/feeder-flow-controller
 Environment=FFC_CONFIG_PATH=/opt/feeder-flow-controller/config.yaml
+Environment=GPIOZERO_PIN_FACTORY=lgpio
 ExecStart=/opt/feeder-flow-controller/.venv/bin/python -m feeder_flow_controller
 Restart=on-failure
 RestartSec=5

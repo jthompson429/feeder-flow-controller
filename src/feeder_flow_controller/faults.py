@@ -17,5 +17,5 @@ class HardwareInitializationError(ControllerFault):
     """Hardware could not be initialized safely."""
 
 
-class RelayError(ControllerFault):
-    """A relay operation failed."""
+class HardwareSafetyError(ControllerFault):
+    """A requested or observed output state was unsafe."""

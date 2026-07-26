@@ -10,9 +10,7 @@ from pathlib import Path
 from .config import ControllerConfig, load_config
 from .faults import ShutdownRequested
 from .hardware import Hardware, create_hardware
-from .leds import LedController
 from .logging_setup import configure_logging
-from .relay import RelayController
 from .scheduler import Scheduler
 from .state import ControllerState, StateTracker
 
@@ -24,8 +22,6 @@ class ControllerApp:
         self.config_path = config_path
         self.config: ControllerConfig | None = None
         self.hardware: Hardware | None = None
-        self.relay: RelayController | None = None
-        self.leds: LedController | None = None
         self.scheduler: Scheduler | None = None
         self.state = StateTracker()
         self.log = logging.getLogger("feeder_flow_controller.app")
@@ -40,11 +36,7 @@ class ControllerApp:
         self.hardware = create_hardware(self.config)
         self.hardware.initialize()
         self.log.info("GPIO Initialized")
-        self.relay = RelayController(self.hardware, stop_event=self.stop_event)
-        self.relay.initialize()
-        self.log.info("Relay Initialized")
-        self.leds = LedController(self.hardware, self.config.leds.warning_pulse_seconds)
-        self.leds.initialize()
+        self.log.info("Motor Driver Initialized")
         self.log.info("LED Initialized")
         self.scheduler = Scheduler(
             self.config.cycle.interval_minutes,
@@ -54,32 +46,35 @@ class ControllerApp:
         self.scheduler.start()
         self.log.info("Scheduler Started")
         self.log.info("Heartbeat Started")
-        self.leds.set_fault(False)
-        self.leds.set_healthy(True)
         self.state.transition(ControllerState.IDLE)
         self.log.info("Ready")
 
+    def _wait_or_shutdown(self, seconds: float, operation: str) -> None:
+        if self.stop_event.wait(seconds):
+            raise ShutdownRequested(f"Shutdown requested during actuator {operation}")
+
     def run_cycle(self) -> None:
-        assert self.config and self.relay and self.leds
+        assert self.config and self.hardware
         self.log.info("Cycle Started")
-        self.leds.start_warning_pulse()
         self.log.info("Warning LEDs Enabled")
         try:
             self.state.transition(ControllerState.LIFTING)
             self.log.info("Lift Started")
-            self.relay.cycle_lift(self.config.cycle.lift_seconds)
+            self.hardware.extend()
+            self._wait_or_shutdown(self.config.cycle.lift_seconds, "lift")
+            self.hardware.stop()
             self.log.info("Lift Complete")
             self.state.transition(ControllerState.HOLDING)
             self.log.info("Holding")
-            if self.stop_event.wait(self.config.cycle.hold_seconds):
-                raise ShutdownRequested("Shutdown requested during actuator hold")
+            self._wait_or_shutdown(self.config.cycle.hold_seconds, "hold")
             self.state.transition(ControllerState.LOWERING)
             self.log.info("Lower Started")
-            self.relay.cycle_lower(self.config.cycle.lower_seconds)
+            self.hardware.retract()
+            self._wait_or_shutdown(self.config.cycle.lower_seconds, "lower")
+            self.hardware.stop()
             self.log.info("Lower Complete")
         finally:
-            self.relay.all_off()
-            self.leds.stop_warning_pulse()
+            self.hardware.stop()
             self.log.info("Warning LEDs Disabled")
         self.state.transition(ControllerState.SUCCESS)
         self.log.info("Cycle Successful")
@@ -101,29 +96,14 @@ class ControllerApp:
 
     def fail_safe(self) -> None:
         self.state.transition(ControllerState.FAULT)
-        if self.relay:
+        if self.hardware:
             try:
-                self.relay.all_off()
+                self.hardware.shutdown()
             except Exception:
-                self.log.exception("Failed to stop relay outputs")
-        if self.leds:
-            try:
-                self.leds.show_fault()
-            except Exception:
-                self.log.exception("Failed to show fault LED")
+                self.log.exception("Hardware fault shutdown failed")
 
     def shutdown(self) -> None:
         self.state.transition(ControllerState.SHUTDOWN)
-        if self.relay:
-            try:
-                self.relay.all_off()
-            except Exception:
-                self.log.exception("Relay cleanup failed")
-        if self.leds:
-            try:
-                self.leds.all_off()
-            except Exception:
-                self.log.exception("LED cleanup failed")
         if self.hardware:
             try:
                 self.hardware.cleanup()

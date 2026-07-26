@@ -7,7 +7,10 @@ name = "feeder-flow-controller"
 version = "1.0.0"
 description = "Embedded controller for preventing kibble bridging in an outdoor gravity feeder"
 requires-python = ">=3.11"
-dependencies = ["PyYAML>=6.0,<7"]
+dependencies = [
+    "gpiozero>=2.0,<3",
+    "PyYAML>=6.0,<7",
+]
 
 [project.scripts]
 feeder-flow-controller = "feeder_flow_controller.__main__:main"

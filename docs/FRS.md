@@ -21,7 +21,7 @@ maintainability.
 ### Hardware
 
 - Raspberry Pi Zero 2 W
-- WEASCH forward/reverse relay module, 12 VDC 10 A
+- IBT-2 motor driver using the BTS7960 H-bridge
 - 12 VDC linear actuator with built-in limit switches
 - Green healthy/running LED
 - Red fault LED
@@ -36,7 +36,7 @@ idle. Outputs shall be de-energized after each movement.
 ### Startup behavior
 
 The application shall load configuration, initialize logging and GPIO, initialize
-the relay and LEDs, start the scheduler and heartbeat, and enter idle.
+the motor driver and LEDs, start the scheduler and heartbeat, and enter idle.
 
 Representative startup logs are:
 
@@ -44,7 +44,7 @@ Representative startup logs are:
 Bridge Controller v1.0.0
 Configuration Loaded
 GPIO Initialized
-Relay Initialized
+Motor Driver Initialized
 LED Initialized
 Scheduler Started
 Heartbeat Started
@@ -66,7 +66,7 @@ configured interval.
 
 ### Fault handling
 
-If configuration, GPIO, relay, logging, initialization, or runtime operation
+If configuration, GPIO, motor driver, logging, initialization, or runtime operation
 fails, the controller shall attempt to stop the actuator, turn off the green LED,
 turn on the red LED, log the fault, and exit non-zero. systemd may then restart
 the service. The actuator shall never be intentionally left energized following
@@ -91,8 +91,20 @@ communication, MQTT, cameras, and mobile applications.
 ### Future enhancements
 
 Possible later work includes an OLED display, enclosure environmental sensing,
-relay cycle counts, a network status/configuration interface, fault
+motor cycle counts, a network status/configuration interface, fault
 notifications, TPB9000 integration, and maintenance statistics.
+
+### Hardware abstraction
+
+The controller shall depend only on the abstract hardware operations
+`initialize`, `extend`, `retract`, `stop`, `shutdown`, and `cleanup`. Mock and
+BTS7960 implementations shall be selected by a factory. No GPIO access shall
+occur outside the hardware package.
+
+Production initialization shall drive RPWM, LPWM, R_EN, L_EN, and all status LED
+outputs LOW, verify the LOW state, and wait approximately 100 ms before normal
+startup. Stop, shutdown, and cleanup shall drive RPWM, LPWM, R_EN, and L_EN LOW.
+RPWM and LPWM shall never be HIGH simultaneously.
 
 ### Code quality
 

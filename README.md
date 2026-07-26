@@ -12,7 +12,7 @@ position tracking.
 ## Hardware
 
 - Raspberry Pi Zero 2 W running 64-bit Raspberry Pi OS (Debian Trixie)
-- WEASCH 12 VDC 10 A forward/reverse relay module
+- IBT-2 motor driver using the BTS7960 H-bridge
 - 12 VDC, 6-inch linear actuator with built-in limit switches
 - Green healthy LED, red fault LED, and amber/orange cycle warning LED
 
@@ -27,9 +27,10 @@ cycle and heartbeat timing, and enters `IDLE`. It does not move the actuator jus
 because the Pi restarted. The first automatic cycle is scheduled after the
 startup quiet period plus one complete configured interval.
 
-A cycle raises the actuator, de-energizes the relay, holds, lowers the actuator,
-de-energizes the relay again, and returns to idle. The warning LED pulses for the
-whole cycle. Relay outputs are also forced off during errors and shutdown.
+A cycle extends the actuator, disables the H-bridge, holds, retracts the actuator,
+disables the H-bridge again, and returns to idle. The warning LED pulses for the
+whole cycle. Both PWM inputs and both bridge-enable inputs are driven LOW during
+idle, errors, and shutdown.
 
 ## Development and mock mode
 
@@ -44,7 +45,8 @@ pytest
 ```
 
 The repository configuration uses `hardware.mode: mock`, so it is safe to run on
-macOS or another non-Pi computer. Intended relay and LED changes are logged.
+macOS or another non-Pi computer. Intended motor-driver and LED changes are
+logged.
 The default movement timings are real-world values; shorten them in a separate
 development config before exercising a full cycle:
 
@@ -65,8 +67,9 @@ Configuration lookup order is:
 4. `config/config.yaml`
 
 See [config/config.yaml](config/config.yaml) for every version 1 setting. Real
-mode rejects missing GPIO assignments and currently stops with a clear message
-because Pi GPIO driving has not yet been implemented.
+mode validates all seven unique BCM GPIO assignments and uses the production
+BTS7960 implementation. Keep deployed systems in mock mode until wiring and
+supervised hardware commissioning are complete.
 
 Console logs always go to stderr for journald. File logging is optional. If the
 configured file cannot be opened due to permissions, FFC warns and retains
@@ -87,6 +90,8 @@ sudo ./scripts/install.sh
 ```
 
 Review and copy the production configuration before starting the service.
+The hardware design and commissioning boundary are described in
+[docs/Hardware.md](docs/Hardware.md).
 
 ## Troubleshooting
 
