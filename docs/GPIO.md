@@ -6,34 +6,33 @@ troubleshooting unambiguous.
 
 | Function | BCM GPIO | Physical Pin | Notes |
 |---|---:|---:|---|
-| Relay Forward / Lift | GPIO23 | Pin 16 | Drives actuator lift/extend direction through relay input |
-| Relay Reverse / Lower | GPIO24 | Pin 18 | Drives actuator lower/retract direction through relay input |
-| Green Healthy LED | GPIO17 | Pin 11 | Indicates controller is running/healthy |
-| Red Fault LED | GPIO27 | Pin 13 | Indicates controller fault |
+| BTS7960 RPWM | GPIO23 | Pin 16 | HIGH for actuator extend |
+| BTS7960 LPWM | GPIO24 | Pin 18 | HIGH for actuator retract |
+| BTS7960 R_EN | GPIO17 | Pin 11 | Right half-bridge enable |
+| BTS7960 L_EN | GPIO27 | Pin 13 | Left half-bridge enable |
 | Warning LED | GPIO22 | Pin 15 | Pulses during lift, hold, and lower |
-| Signal Ground | GND | Pin 6 | Shared ground between Pi GPIO and relay control side |
+| Green Status LED | GPIO5 | Pin 29 | Indicates controller is initialized and healthy |
+| Red Fault LED | GPIO6 | Pin 31 | Indicates a controller fault |
+| Signal Ground | GND | Pin 6 | Shared ground between Pi and BTS7960 control side |
 
 ## GPIO library
 
-The planned real-hardware implementation will use GPIO Zero. The Raspberry Pi OS
-environment will provide the underlying pin factory; `lgpio` is preferred on
-modern Raspberry Pi OS when available. Application modules will continue to use
-the existing `Hardware` boundary rather than importing GPIO Zero directly.
+The production implementation uses GPIO Zero. The Raspberry Pi OS environment
+provides the underlying pin factory; `lgpio` is preferred on modern Raspberry Pi
+OS. Only `hardware/gpio.py` imports GPIO Zero. Application modules use the
+abstract `Hardware` interface and never manipulate pins.
 
 ## Electrical verification required
 
-Real mode must remain disabled until the relay control input has been verified
-to:
+All seven application-controlled outputs are active-high. During initialization,
+GPIO Zero creates each output with an initial LOW value. The implementation then
+drives every output LOW again, verifies that none is active, waits approximately
+100 ms, and only then reports successful initialization.
 
-- accept 3.3 V GPIO logic directly;
-- have a documented active-high or active-low trigger polarity;
-- remain inactive while GPIO pins are inputs during boot;
-- draw no more current than a Raspberry Pi GPIO can safely supply; and
-- share only the intended signal-side ground with Pi pin 6.
-
-Relay polarity must be represented explicitly in configuration or the hardware
-implementation. It must not be inferred from a bench observation or assumed from
-the input labels.
+The application never drives RPWM and LPWM HIGH together. Both enable inputs are
+LOW while idle. A direction reversal first disables PWM and both bridge enables,
+waits the configured direction-change pause, and then enables the opposite
+direction.
 
 Each discrete LED also requires an appropriate series resistor. LED polarity and
-the desired safe boot state must be confirmed before real mode is enabled.
+the safe boot state must be verified during commissioning.

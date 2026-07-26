@@ -17,11 +17,16 @@ leds:
 
 gpio:
   # BCM GPIO numbers. Hardware remains disabled while mode is "mock".
-  relay_forward_pin: 23
-  relay_reverse_pin: 24
-  led_green_pin: 17
-  led_red_pin: 27
-  led_warning_pin: 22
+  rpwm_pin: 23
+  lpwm_pin: 24
+  ren_pin: 17
+  len_pin: 27
+  warning_led_pin: 22
+  status_led_pin: 5
+  fault_led_pin: 6
+
+motion:
+  direction_change_pause_seconds: 1.0
 
 logging:
   level: "INFO"

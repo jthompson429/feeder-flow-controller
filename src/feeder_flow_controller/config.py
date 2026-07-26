@@ -42,11 +42,18 @@ class LedConfig:
 
 @dataclass(frozen=True)
 class GpioConfig:
-    relay_forward_pin: int | None
-    relay_reverse_pin: int | None
-    led_green_pin: int | None
-    led_red_pin: int | None
-    led_warning_pin: int | None
+    rpwm_pin: int | None
+    lpwm_pin: int | None
+    ren_pin: int | None
+    len_pin: int | None
+    warning_led_pin: int | None
+    status_led_pin: int | None
+    fault_led_pin: int | None
+
+
+@dataclass(frozen=True)
+class MotionConfig:
+    direction_change_pause_seconds: float
 
 
 @dataclass(frozen=True)
@@ -68,6 +75,7 @@ class ControllerConfig:
     heartbeat: HeartbeatConfig
     leds: LedConfig
     gpio: GpioConfig
+    motion: MotionConfig
     logging: LoggingConfig
     hardware: HardwareConfig
     source: Path
@@ -118,6 +126,7 @@ def load_config(path: str | Path | None = None) -> ControllerConfig:
         heartbeat = _section(raw, "heartbeat")
         leds = _section(raw, "leds")
         gpio = _section(raw, "gpio")
+        motion = _section(raw, "motion")
         logging_data = _section(raw, "logging")
         hardware = _section(raw, "hardware")
         mode = str(hardware["mode"]).lower()
@@ -133,6 +142,9 @@ def load_config(path: str | Path | None = None) -> ControllerConfig:
                 raise ConfigurationError(
                     "Real hardware mode requires GPIO pins: " + ", ".join(missing)
                 )
+            assigned_pins = [pin for pin in vars(pins).values() if pin is not None]
+            if len(assigned_pins) != len(set(assigned_pins)):
+                raise ConfigurationError("Real hardware mode requires unique GPIO pins")
         level = str(logging_data["level"]).upper()
         if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
             raise ConfigurationError("logging.level is invalid")
@@ -152,6 +164,13 @@ def load_config(path: str | Path | None = None) -> ControllerConfig:
             ),
             leds=LedConfig(_positive(leds["warning_pulse_seconds"], "leds.warning_pulse_seconds")),
             gpio=pins,
+            motion=MotionConfig(
+                _positive(
+                    motion["direction_change_pause_seconds"],
+                    "motion.direction_change_pause_seconds",
+                    allow_zero=True,
+                )
+            ),
             logging=LoggingConfig(
                 level=level,
                 log_to_file=bool(logging_data["log_to_file"]),

@@ -11,7 +11,10 @@ fi
 
 mkdir -p "$INSTALL_DIR" /var/log/feeder-flow-controller
 cp -R README.md pyproject.toml requirements.txt config docs service scripts src "$INSTALL_DIR/"
-python3 -m venv "$INSTALL_DIR/.venv"
+# Raspberry Pi OS supplies the GPIO Zero pin-factory backends as system
+# packages. Expose them inside the application venv without requiring native
+# GPIO packages to build from PyPI.
+python3 -m venv --system-site-packages "$INSTALL_DIR/.venv"
 (
     cd "$INSTALL_DIR"
     .venv/bin/pip install -r requirements.txt

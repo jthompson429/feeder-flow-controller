@@ -33,9 +33,8 @@ Console output remains available in journald if file logging cannot be opened.
 
 ## GPIO pins not configured
 
-Real mode requires all five GPIO assignments. A configuration error lists missing
-names. Do not invent pin numbers: keep mock mode enabled until wiring is
-documented and real GPIO support is completed.
+Real mode requires seven unique GPIO assignments. A configuration error lists
+missing names or reports duplicates. Confirm BCM numbering against `docs/GPIO.md`.
 
 ## Service fails to start
 
@@ -49,7 +48,19 @@ sudo -u pi /opt/feeder-flow-controller/.venv/bin/python -m feeder_flow_controlle
 
 ## Running in mock mode accidentally
 
-Logs containing `Mock output` confirm mock mode. This is expected in version 1
-and produces no physical motion. Real mode intentionally refuses to initialize
-until GPIO support is implemented; do not switch a deployed unit merely to hide
-the mock messages.
+Logs containing `Mock output` confirm mock mode and produce no physical motion.
+Real mode selects the BTS7960 and may energize the actuator. Do not change modes
+merely to hide mock messages; use real mode only during supervised commissioning.
+
+## GPIO Zero cannot create pins
+
+Confirm GPIO Zero and an appropriate Raspberry Pi OS pin factory are installed,
+the service user belongs to the required GPIO group, and no other process owns
+the configured pins. The hardware factory imports GPIO Zero only in real mode,
+so mock mode remains available for diagnosis.
+
+```sh
+dpkg-query -W python3-gpiozero python3-lgpio
+/opt/feeder-flow-controller/.venv/bin/python -c "import gpiozero, lgpio"
+systemctl show feeder-flow-controller -p Environment
+```

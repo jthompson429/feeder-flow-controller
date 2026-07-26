@@ -33,8 +33,18 @@ reviewed production configuration at:
 ```
 
 Ensure user `pi` can read the application/configuration and write the configured
-log directory. Version 1 must remain in mock mode until real GPIO support is
-implemented and tested.
+log directory. Keep mock mode selected until the BTS7960 wiring, GPIO Zero pin
+factory, output states, actuator direction, and emergency power isolation have
+been tested under supervision.
+
+The installer creates the application venv with `--system-site-packages` so it
+can use Raspberry Pi OS GPIO packages such as `python3-lgpio`. The systemd unit
+sets `GPIOZERO_PIN_FACTORY=lgpio` explicitly. Confirm both OS packages before
+enabling real mode:
+
+```sh
+dpkg-query -W python3-gpiozero python3-lgpio
+```
 
 ## systemd
 
