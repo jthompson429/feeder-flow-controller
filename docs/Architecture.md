@@ -52,4 +52,10 @@ without importing Raspberry Pi libraries. Tests use this same boundary.
 Real mode validates that every GPIO pin is assigned, then deliberately reports
 that GPIO driving is not implemented in version 1. A later implementation can
 replace `RealHardware` without changing scheduler, relay, LED, or application
-logic.
+logic. That implementation will use GPIO Zero, with the Raspberry Pi OS
+pin-factory backend (preferably `lgpio`) handling low-level GPIO access.
+
+The documented pin map may be present while mock mode is active; numeric pin
+assignments alone do not authorize GPIO output. Relay voltage compatibility,
+trigger polarity, and safe boot behavior must be confirmed before real mode is
+implemented or enabled.

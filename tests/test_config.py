@@ -11,10 +11,17 @@ def test_load_sample_config() -> None:
     assert config.app.name == "Feeder Flow Controller"
     assert config.hardware.mode == "mock"
     assert config.cycle.interval_minutes == 30
+    assert config.gpio.relay_forward_pin == 23
+    assert config.gpio.relay_reverse_pin == 24
 
 
 def test_real_mode_requires_pins(tmp_path: Path) -> None:
-    source = Path("config/config.yaml").read_text().replace('mode: "mock"', 'mode: "real"')
+    source = (
+        Path("config/config.yaml")
+        .read_text()
+        .replace('mode: "mock"', 'mode: "real"')
+        .replace("relay_forward_pin: 23", "relay_forward_pin: null")
+    )
     path = tmp_path / "config.yaml"
     path.write_text(source)
     with pytest.raises(ConfigurationError, match="requires GPIO pins"):

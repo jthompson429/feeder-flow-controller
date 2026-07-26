@@ -16,9 +16,9 @@ position tracking.
 - 12 VDC, 6-inch linear actuator with built-in limit switches
 - Green healthy LED, red fault LED, and amber/orange cycle warning LED
 
-GPIO assignments are intentionally left open until wiring is finalized. Version
-1 provides a safe mock implementation and a clearly isolated boundary for later
-real GPIO work.
+GPIO assignments are documented for the planned wiring. Version 1 still provides
+a safe mock implementation and a clearly isolated boundary for later real GPIO
+work; assigned pin numbers do not enable physical outputs.
 
 ## Runtime behavior
 
