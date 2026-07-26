@@ -1,3 +1,8 @@
+import threading
+
+import pytest
+
+from feeder_flow_controller.faults import ShutdownRequested
 from feeder_flow_controller.hardware import MockHardware
 from feeder_flow_controller.relay import RelayController
 
@@ -22,3 +27,17 @@ def test_direction_change_turns_other_output_off() -> None:
     relay.reverse_on()
     assert hardware.outputs["relay_forward"] is False
     assert hardware.outputs["relay_reverse"] is True
+
+
+def test_shutdown_interrupts_movement_and_turns_outputs_off() -> None:
+    hardware = MockHardware()
+    hardware.initialize()
+    stop_event = threading.Event()
+    stop_event.set()
+    relay = RelayController(hardware, stop_event=stop_event)
+
+    with pytest.raises(ShutdownRequested):
+        relay.cycle_lift(35)
+
+    assert hardware.outputs["relay_forward"] is False
+    assert hardware.outputs["relay_reverse"] is False

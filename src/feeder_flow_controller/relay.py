@@ -3,19 +3,26 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from collections.abc import Callable
 
-from .faults import RelayError
+from .faults import RelayError, ShutdownRequested
 from .hardware import Hardware
 
 
 class RelayController:
     """Ensure mutually exclusive actuator direction outputs."""
 
-    def __init__(self, hardware: Hardware, sleep: Callable[[float], None] = time.sleep) -> None:
+    def __init__(
+        self,
+        hardware: Hardware,
+        sleep: Callable[[float], None] = time.sleep,
+        stop_event: threading.Event | None = None,
+    ) -> None:
         self.hardware = hardware
         self.sleep = sleep
+        self.stop_event = stop_event
         self.log = logging.getLogger(__name__)
 
     def initialize(self) -> None:
@@ -39,10 +46,18 @@ class RelayController:
         if errors:
             raise RelayError(f"Could not turn all relay outputs off: {errors[0]}")
 
+    def _wait_for_movement(self, seconds: float) -> None:
+        if self.stop_event is None:
+            self.sleep(seconds)
+        elif self.stop_event.wait(seconds):
+            raise ShutdownRequested("Shutdown requested during actuator movement")
+
     def cycle_lift(self, seconds: float) -> None:
         try:
             self.forward_on()
-            self.sleep(seconds)
+            self._wait_for_movement(seconds)
+        except ShutdownRequested:
+            raise
         except Exception as exc:
             raise RelayError(f"Lift failed: {exc}") from exc
         finally:
@@ -51,7 +66,9 @@ class RelayController:
     def cycle_lower(self, seconds: float) -> None:
         try:
             self.reverse_on()
-            self.sleep(seconds)
+            self._wait_for_movement(seconds)
+        except ShutdownRequested:
+            raise
         except Exception as exc:
             raise RelayError(f"Lower failed: {exc}") from exc
         finally:

@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 import signal
 import threading
-import time
 from pathlib import Path
 
 from .config import ControllerConfig, load_config
+from .faults import ShutdownRequested
 from .hardware import Hardware, create_hardware
 from .leds import LedController
 from .logging_setup import configure_logging
@@ -40,7 +40,7 @@ class ControllerApp:
         self.hardware = create_hardware(self.config)
         self.hardware.initialize()
         self.log.info("GPIO Initialized")
-        self.relay = RelayController(self.hardware)
+        self.relay = RelayController(self.hardware, stop_event=self.stop_event)
         self.relay.initialize()
         self.log.info("Relay Initialized")
         self.leds = LedController(self.hardware, self.config.leds.warning_pulse_seconds)
@@ -71,7 +71,8 @@ class ControllerApp:
             self.log.info("Lift Complete")
             self.state.transition(ControllerState.HOLDING)
             self.log.info("Holding")
-            time.sleep(self.config.cycle.hold_seconds)
+            if self.stop_event.wait(self.config.cycle.hold_seconds):
+                raise ShutdownRequested("Shutdown requested during actuator hold")
             self.state.transition(ControllerState.LOWERING)
             self.log.info("Lower Started")
             self.relay.cycle_lower(self.config.cycle.lower_seconds)
@@ -149,6 +150,9 @@ def run_controller(
             app.run_cycle()
         else:
             app.run()
+        return 0
+    except ShutdownRequested:
+        logging.getLogger("feeder_flow_controller.app").info("Cycle interrupted for shutdown")
         return 0
     except Exception:
         logging.getLogger("feeder_flow_controller.app").exception("Controller fault")
