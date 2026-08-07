@@ -23,6 +23,8 @@ maintainability.
 - Raspberry Pi Zero 2 W
 - IBT-2 motor driver using the BTS7960 H-bridge
 - 12 VDC linear actuator with built-in limit switches
+- Separate Pi and 12 V motor supplies with a shared control ground
+- 5 A inline fuse on the positive 12 V motor feed
 - Green healthy/running LED
 - Red fault LED
 - Amber/orange warning LED pulsing during lift, hold, and lower
@@ -57,6 +59,8 @@ Startup shall not trigger an immediate lift cycle.
 
 Production configuration shall live at
 `/opt/feeder-flow-controller/config.yaml`. Timing values shall not be hard-coded.
+The commissioned actuator movement commands shall default to 12 seconds in each
+direction, with endpoint protection provided by the built-in limit switches.
 
 ### Logging and heartbeat
 

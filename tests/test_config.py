@@ -11,6 +11,8 @@ def test_load_sample_config() -> None:
     assert config.app.name == "Feeder Flow Controller"
     assert config.hardware.mode == "mock"
     assert config.cycle.interval_minutes == 30
+    assert config.cycle.lift_seconds == 12
+    assert config.cycle.lower_seconds == 12
     assert config.gpio.rpwm_pin == 23
     assert config.gpio.lpwm_pin == 24
     assert config.gpio.status_led_pin == 5
