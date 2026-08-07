@@ -85,7 +85,7 @@ class MockHardware(Hardware):
         self._set_pwm(False, False)
         self._set_output("ren", False)
         self._set_output("len", False)
-        if self._last_direction == "retract":
+        if self._last_direction == "extend":
             self._stop_warning_pulse()
         self.log.info("Mock actuator stopped")
 

@@ -64,6 +64,11 @@ Before changing direction, the implementation calls `stop()`, waits
 `motion.direction_change_pause_seconds` (1.0 second by default), and then enables
 the opposite direction.
 
+For the installed feeder mechanics, actuator direction and feeder motion are
+opposite in name: retract lifts the back of the feeder, while extend lowers it
+back to level. The controller therefore performs `retract → hold → extend` and
+finishes every successful cycle in the fully extended dormant position.
+
 Any internal request or observed state with RPWM and LPWM both HIGH causes an
 immediate stop, a CRITICAL log entry, and a `HardwareSafetyError`.
 
@@ -98,6 +103,7 @@ Supervised commissioning completed on 2026-08-07 and verified:
 
 - all drive outputs initialize LOW;
 - RPWM extends and LPWM retracts;
+- retract lifts the feeder and extend returns it to the level dormant position;
 - R_EN, L_EN, and the active PWM input measure approximately 3.3 V;
 - full extend and retract both take approximately 9 seconds;
 - the 12-second/35-second/12-second production cycle completes normally;

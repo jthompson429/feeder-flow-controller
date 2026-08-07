@@ -32,6 +32,21 @@ def test_mock_motion_stops_all_bridge_outputs() -> None:
     hardware.cleanup()
 
 
+def test_mock_warning_finishes_after_final_extend() -> None:
+    hardware = MockHardware(warning_pulse_seconds=10, sleep=lambda _: None)
+    hardware.initialize()
+
+    hardware.retract()
+    hardware.stop()
+    assert hardware._warning_stop.is_set() is False
+
+    hardware.extend()
+    hardware.stop()
+    assert hardware._warning_stop.is_set() is True
+    assert hardware.outputs["warning_led"] is False
+    hardware.cleanup()
+
+
 def test_factory_selects_hardware_without_controller_conditionals() -> None:
     config = load_config(Path("config/config.yaml"))
     assert isinstance(create_hardware(config), MockHardware)

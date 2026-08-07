@@ -27,6 +27,11 @@ Any normal state  -> SHUTDOWN
 State changes are explicit and logged. There is no inferred actuator position:
 version 1 only knows which command it is issuing.
 
+`LIFTING` commands hardware retract because retraction lifts the installed
+feeder linkage. `LOWERING` commands hardware extend, returning the feeder to its
+fully extended, level dormant position. The hardware layer retains electrical
+direction names; the controller owns the mechanical mapping.
+
 ## Startup flow
 
 Configuration is loaded first so logging and hardware choices are known. Logging
