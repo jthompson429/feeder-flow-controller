@@ -136,7 +136,7 @@ class BTS7960Hardware(Hardware):
             self._write("lpwm", False)
             self._write("ren", False)
             self._write("len", False)
-            if self._last_direction == "retract":
+            if self._last_direction == "extend":
                 self._stop_warning_pulse()
             self.log.info("BTS7960 bridge stopped and disabled")
 

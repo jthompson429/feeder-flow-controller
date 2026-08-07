@@ -60,7 +60,7 @@ class ControllerApp:
         try:
             self.state.transition(ControllerState.LIFTING)
             self.log.info("Lift Started")
-            self.hardware.extend()
+            self.hardware.retract()
             self._wait_or_shutdown(self.config.cycle.lift_seconds, "lift")
             self.hardware.stop()
             self.log.info("Lift Complete")
@@ -69,7 +69,7 @@ class ControllerApp:
             self._wait_or_shutdown(self.config.cycle.hold_seconds, "hold")
             self.state.transition(ControllerState.LOWERING)
             self.log.info("Lower Started")
-            self.hardware.retract()
+            self.hardware.extend()
             self._wait_or_shutdown(self.config.cycle.lower_seconds, "lower")
             self.hardware.stop()
             self.log.info("Lower Complete")

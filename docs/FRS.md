@@ -31,8 +31,10 @@ maintainability.
 
 ### Operating cycle
 
-Boot, initialize, enter idle, wait the configured interval, pulse the warning
-LED, raise the actuator, hold, lower the actuator, log success, and return to
+The dormant actuator position shall be fully extended so the feeder remains
+level. The controller shall boot, initialize, enter idle, wait the configured
+interval, pulse the warning LED, retract the actuator to lift the feeder back,
+hold, extend the actuator to return the feeder level, log success, and return to
 idle. Outputs shall be de-energized after each movement.
 
 ### Startup behavior
@@ -54,6 +56,9 @@ Ready
 ```
 
 Startup shall not trigger an immediate lift cycle.
+Because version 1 has no position sensing, startup shall not assume or restore
+position. After interrupted motion, an operator shall restore the fully extended
+dormant position before unattended operation resumes.
 
 ### Configuration
 

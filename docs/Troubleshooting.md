@@ -14,6 +14,13 @@ journalctl -u feeder-flow-controller -f
 Use `journalctl` first: startup has a named entry for each initialized component,
 and uncaught failures include a traceback.
 
+## Feeder is not level while idle
+
+The normal dormant position is actuator fully extended. Version 1 does not sense
+or home actuator position at startup. If power or a manual stop interrupted a
+cycle, keep the automatic service stopped and manually run a supervised extend
+command before returning the appliance to unattended operation.
+
 ## Config file missing
 
 Confirm `/opt/feeder-flow-controller/config.yaml` exists and is readable by

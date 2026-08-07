@@ -27,10 +27,15 @@ cycle and heartbeat timing, and enters `IDLE`. It does not move the actuator jus
 because the Pi restarted. The first automatic cycle is scheduled after the
 startup quiet period plus one complete configured interval.
 
-A cycle extends the actuator, disables the H-bridge, holds, retracts the actuator,
-disables the H-bridge again, and returns to idle. The warning LED pulses for the
-whole cycle. Both PWM inputs and both bridge-enable inputs are driven LOW during
-idle, errors, and shutdown.
+The dormant position is fully extended, which keeps the feeder level. A cycle
+retracts the actuator to lift the back of the feeder, disables the H-bridge and
+holds, then extends the actuator to return the feeder to its level dormant
+position. The warning LED pulses for the whole cycle. Both PWM inputs and both
+bridge-enable inputs are driven LOW during idle, errors, and shutdown.
+
+Startup does not move or home the actuator. After a power interruption during
+motion, an operator must confirm or restore the fully extended position before
+returning the appliance to unattended service.
 
 ## Development and mock mode
 
