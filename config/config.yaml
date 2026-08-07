@@ -4,9 +4,9 @@ app:
 
 cycle:
   interval_minutes: 30
-  lift_seconds: 35
+  lift_seconds: 12
   hold_seconds: 35
-  lower_seconds: 35
+  lower_seconds: 12
   startup_delay_seconds: 10
 
 heartbeat:

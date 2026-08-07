@@ -6,7 +6,7 @@
 hostname
 ip addr
 ssh pi@ffc.local
-ssh pi@192.168.1.202
+ssh pi@192.168.20.202
 systemctl status feeder-flow-controller
 journalctl -u feeder-flow-controller -f
 ```

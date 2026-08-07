@@ -8,9 +8,12 @@ linear actuator. The actuator has built-in end-of-travel limit switches. Version
 configured movement durations intentionally allow the actuator's internal limit
 switches to stop motor current at each endpoint.
 
-Motor power wiring, fusing, conductor sizing, enclosure protection, and emergency
-power isolation are part of the electrical installation and are not controlled
-by this software. See [GPIO.md](GPIO.md) for control-side GPIO assignments.
+The Pi and actuator use separate power supplies with a shared control ground.
+The BTS7960 VCC logic input is powered by Raspberry Pi physical pin 2 (5 V). Its
+motor input is protected by a 5 A inline fuse in the 12 V positive lead. Motor
+power wiring, conductor sizing, enclosure protection, and emergency isolation
+remain part of the electrical installation and are not controlled by software.
+See [GPIO.md](GPIO.md) for the complete control-side assignment.
 
 ## Hardware package
 
@@ -82,3 +85,22 @@ motion safety rules in memory.
 unique BCM GPIO assignments and a working GPIO Zero pin factory on the Pi. The
 production venv exposes Raspberry Pi OS system packages, and the systemd unit
 explicitly selects the OS-provided `lgpio` backend.
+
+## Commissioned timing and validation
+
+The installed actuator reached each built-in limit in approximately 9 seconds
+under its operating load. Production commands use 12 seconds in each direction,
+providing a three-second operating margin while relying on the actuator's
+built-in limit switches at the endpoints. The configured hold remains 35
+seconds, during which the bridge is disabled.
+
+Supervised commissioning completed on 2026-08-07 and verified:
+
+- all drive outputs initialize LOW;
+- RPWM extends and LPWM retracts;
+- R_EN, L_EN, and the active PWM input measure approximately 3.3 V;
+- full extend and retract both take approximately 9 seconds;
+- the 12-second/35-second/12-second production cycle completes normally;
+- SIGTERM during motion disables the bridge and completes cleanup in under one
+  second; and
+- the Pi remains stable without reported undervoltage during actuator motion.

@@ -13,6 +13,7 @@ troubleshooting unambiguous.
 | Warning LED | GPIO22 | Pin 15 | Pulses during lift, hold, and lower |
 | Green Status LED | GPIO5 | Pin 29 | Indicates controller is initialized and healthy |
 | Red Fault LED | GPIO6 | Pin 31 | Indicates a controller fault |
+| BTS7960 VCC | 5 V | Pin 2 | Logic supply; never connect to 12 V |
 | Signal Ground | GND | Pin 6 | Shared ground between Pi and BTS7960 control side |
 
 ## GPIO library
@@ -36,3 +37,13 @@ direction.
 
 Each discrete LED also requires an appropriate series resistor. LED polarity and
 the safe boot state must be verified during commissioning.
+
+## Power connections
+
+The Pi uses a separate regulated power supply. The BTS7960 motor side uses the
+fused 12 V actuator supply, with a 5 A inline fuse in the positive lead near the
+source. Only the control reference ground is shared between the supplies.
+
+The BTS7960 VCC logic input is powered from Raspberry Pi physical pin 2 (5 V).
+B+ and B− connect only to the fused 12 V motor supply. VCC must never be connected
+to the 12 V motor rail.

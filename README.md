@@ -16,9 +16,9 @@ position tracking.
 - 12 VDC, 6-inch linear actuator with built-in limit switches
 - Green healthy LED, red fault LED, and amber/orange cycle warning LED
 
-GPIO assignments are documented for the planned wiring. Version 1 still provides
-a safe mock implementation and a clearly isolated boundary for later real GPIO
-work; assigned pin numbers do not enable physical outputs.
+GPIO assignments and power connections reflect the commissioned installation.
+Version 1 retains a safe mock implementation for development; assigned pin
+numbers do not enable physical outputs while mock mode is selected.
 
 ## Runtime behavior
 
@@ -67,9 +67,9 @@ Configuration lookup order is:
 4. `config/config.yaml`
 
 See [config/config.yaml](config/config.yaml) for every version 1 setting. Real
-mode validates all seven unique BCM GPIO assignments and uses the production
-BTS7960 implementation. Keep deployed systems in mock mode until wiring and
-supervised hardware commissioning are complete.
+mode validates all seven unique BCM GPIO assignments and uses the commissioned
+BTS7960 implementation. The repository sample remains in mock mode so a fresh
+checkout cannot energize hardware without an explicit production decision.
 
 Console logs always go to stderr for journald. File logging is optional. If the
 configured file cannot be opened due to permissions, FFC warns and retains

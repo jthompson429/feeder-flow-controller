@@ -18,7 +18,7 @@ short-timing config when checking it without an actuator.
 
 ## Raspberry Pi target
 
-The intended host is `ffc` (`ffc.local`, static address `192.168.1.202`), running
+The intended host is `ffc` (`ffc.local`, static address `192.168.20.202`), running
 as Linux user `pi` with public-key SSH. Install the application at:
 
 ```text
@@ -33,9 +33,10 @@ reviewed production configuration at:
 ```
 
 Ensure user `pi` can read the application/configuration and write the configured
-log directory. Keep mock mode selected until the BTS7960 wiring, GPIO Zero pin
-factory, output states, actuator direction, and emergency power isolation have
-been tested under supervision.
+log directory. Keep mock mode selected for development and any uncommissioned
+installation. The production appliance may use real mode only after its wiring,
+GPIO backend, directions, limit switches, shutdown behavior, and emergency power
+isolation have passed supervised commissioning.
 
 The installer creates the application venv with `--system-site-packages` so it
 can use Raspberry Pi OS GPIO packages such as `python3-lgpio`. The systemd unit
